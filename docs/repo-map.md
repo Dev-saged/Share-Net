@@ -8,6 +8,7 @@
 - `docs/analysis/01-current-apk.md` — تحليل كامل للـAPK الحالي (كرت نت 0.6.9-ct41).
 - `docs/analysis/02-competitors.md` — NetShare + أفضل 5 مشاريع + جدول مقارنة + ما نقتبسه.
 - `docs/analysis/03-iphone-qr-mechanism.md` — آلية الآيفون عبر QR + PAC + البوابة المحلية.
+- `docs/analysis/04-ui-flow-spec.md` — المواصفة الكاملة (جسر + حالات + شاشات + منافذ + أخطاء) لإعادة البناء.
 
 ## المرجع (نسخة الانطلاق)
 الـAPK الحالي `com.kh.wasl.relay 0.6.9-ct41` = المواصفة التي نعيد البناء منها.
