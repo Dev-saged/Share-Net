@@ -26,18 +26,18 @@ void main() {
   testWidgets('devices tab shows a connected device', (tester) async {
     await _tall(tester);
     await tester.pumpWidget(const App());
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('الأجهزة').last);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(find.text('جوال آية'), findsWidgets);
   });
 
   testWidgets('settings tab shows save button', (tester) async {
     await _tall(tester);
     await tester.pumpWidget(const App());
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('الإعدادات').last);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(find.text('حفظ الإعدادات'), findsOneWidget);
   });
 
