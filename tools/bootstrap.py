@@ -63,11 +63,20 @@ def patch_gradle():
 def patch_manifest(label):
     path = os.path.join(ROOT, "android", "app", "src", "main", "AndroidManifest.xml")
     text = open(path, encoding="utf-8").read()
-    for perm in ("INTERNET", "REQUEST_INSTALL_PACKAGES", "UPDATE_PACKAGES_WITHOUT_USER_ACTION"):
+    perms = (
+        "INTERNET", "REQUEST_INSTALL_PACKAGES", "UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "ACCESS_WIFI_STATE", "CHANGE_WIFI_STATE", "ACCESS_NETWORK_STATE",
+        "NEARBY_WIFI_DEVICES", "ACCESS_FINE_LOCATION",
+        "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "WAKE_LOCK", "POST_NOTIFICATIONS",
+    )
+    for perm in perms:
         if f'android.permission.{perm}"' not in text:
             text = text.replace("<application", f'<uses-permission android:name="android.permission.{perm}"/>\n    <application', 1)
     if ".UpdateInstallReceiver" not in text:
         text = text.replace("</application>", '    <receiver android:name=".UpdateInstallReceiver" android:exported="false"/>\n    </application>', 1)
+    if ".RelayService" not in text:
+        text = text.replace("</application>", '    <service android:name=".RelayService" android:exported="false" android:foregroundServiceType="connectedDevice"/>\n    </application>', 1)
     text = re.sub(r'android:label="[^"]*"', f'android:label="{label}"', text, count=1)
     open(path, "w", encoding="utf-8").write(text)
 
@@ -88,6 +97,18 @@ def patch_native():
     for name in names:
         source = open(os.path.join(ROOT, "native", "android", name), encoding="utf-8").read()
         open(os.path.join(os.path.dirname(path), name), "w", encoding="utf-8").write(source.replace("{{PACKAGE}}", package))
+    # engine Kotlin files → package dir, with {{PACKAGE}} substituted
+    engine_dir = os.path.join(ROOT, "native", "android", "engine")
+    if os.path.isdir(engine_dir):
+        for fn in sorted(os.listdir(engine_dir)):
+            if fn.endswith(".kt"):
+                src = open(os.path.join(engine_dir, fn), encoding="utf-8").read()
+                open(os.path.join(os.path.dirname(path), fn), "w", encoding="utf-8").write(src.replace("{{PACKAGE}}", package))
+    # prebuilt native libs (hev-socks5-tunnel, MIT) → jniLibs
+    jni_src = os.path.join(ROOT, "native", "android", "jniLibs")
+    if os.path.isdir(jni_src):
+        import shutil
+        shutil.copytree(jni_src, os.path.join(ROOT, "android", "app", "src", "main", "jniLibs"), dirs_exist_ok=True)
 
 
 def main():

@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// وضع الجهاز.
@@ -99,20 +102,91 @@ class ShareState {
       );
 }
 
-/// يدير حالة المشاركة. المرحلة الحالية: حالة محلية بعيّنة عرض.
-/// المرحلة التالية: يستبدل الداخل باستدعاءات MethodChannel/EventChannel للمحرك الأصلي.
+/// يدير حالة المشاركة. على الأندرويد يربط المحرك الأصلي عبر القناة؛ خارجه يعمل بعيّنة عرض محلية.
 class ShareController extends ChangeNotifier {
+  ShareController() {
+    _bindEngine();
+  }
+
+  static const _method = MethodChannel('sharenet/engine');
+  static const _events = EventChannel('sharenet/events');
+
   ShareState _state = const ShareState();
   ShareState get state => _state;
+
+  bool get _hasEngine {
+    try {
+      return Platform.isAndroid;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _bindEngine() {
+    if (!_hasEngine) return;
+    try {
+      _events.receiveBroadcastStream().listen(_onEvent, onError: (_) {});
+    } catch (_) {}
+  }
+
+  void _onEvent(dynamic event) {
+    if (event is! Map) return;
+    final m = event.map((k, v) => MapEntry(k.toString(), v));
+    RunState run = switch (m['run']) {
+      'running' => RunState.running,
+      'starting' => RunState.starting,
+      'error' => RunState.error,
+      _ => RunState.stopped,
+    };
+    final devices = (m['devices'] as List?)
+            ?.whereType<Map>()
+            .map((d) => ConnectedDevice(
+                  name: (d['name'] ?? 'جهاز').toString(),
+                  ip: (d['ip'] ?? '').toString(),
+                  usedBytes: (d['usedBytes'] as num?)?.toInt() ?? 0,
+                  blocked: d['blocked'] == true,
+                  limitKbps: (d['limitKbps'] as num?)?.toInt() ?? 0,
+                ))
+            .toList() ??
+        _state.devices;
+    _state = ShareState(
+      mode: _state.mode,
+      run: run,
+      ssid: (m['ssid'] ?? _state.ssid).toString(),
+      wifiPassword: (m['wifiPassword'] ?? _state.wifiPassword).toString(),
+      connectPassword: (m['connectPassword'] ?? _state.connectPassword).toString(),
+      ip: (m['ip'] ?? _state.ip).toString(),
+      httpPort: (m['httpPort'] as num?)?.toInt() ?? _state.httpPort,
+      socksPort: (m['socksPort'] as num?)?.toInt() ?? _state.socksPort,
+      pacPort: (m['pacPort'] as num?)?.toInt() ?? _state.pacPort,
+      downBps: (m['downBps'] as num?)?.toInt() ?? 0,
+      upBps: (m['upBps'] as num?)?.toInt() ?? 0,
+      devices: devices,
+      batteryOk: m['batteryOk'] != false,
+    );
+    notifyListeners();
+  }
 
   void _set(ShareState s) {
     _state = s;
     notifyListeners();
   }
 
-  void toggleShare() {
+  Future<void> toggleShare() async {
     final running = _state.run == RunState.running;
     _set(_state.copyWith(run: running ? RunState.stopped : RunState.running));
+    if (!_hasEngine) return;
+    try {
+      if (running) {
+        await _method.invokeMethod('stop');
+      } else {
+        await _method.invokeMethod('start', {
+          'name': _state.ssid.replaceFirst('DIRECT-wl-', ''),
+          'wifiPassword': _state.wifiPassword,
+          'connectPassword': _state.connectPassword,
+        });
+      }
+    } catch (_) {}
   }
 
   void setMode(ShareMode m) => _set(_state.copyWith(mode: m));
@@ -135,6 +209,14 @@ class ShareController extends ChangeNotifier {
       wifiPassword: wifiPassword,
       connectPassword: connectPassword,
     ));
+    if (!_hasEngine) return;
+    try {
+      _method.invokeMethod('setConfig', {
+        if (name != null && name.isNotEmpty) 'name': name,
+        if (wifiPassword != null) 'wifiPassword': wifiPassword,
+        if (connectPassword != null) 'connectPassword': connectPassword,
+      });
+    } catch (_) {}
   }
 }
 
