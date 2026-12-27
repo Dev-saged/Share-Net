@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// شاشة جديدة = سطر في [screens]: الاسم وما يوصل إليها.
 final screens = <String, Future<void> Function(WidgetTester)>{
   '01-home': (t) async {},
-  '02-items': (t) => t.tap(find.text('العناصر').last),
+  '02-devices': (t) => t.tap(find.text('الأجهزة').last),
   '03-settings': (t) => t.tap(find.text('الإعدادات').last),
 };
 

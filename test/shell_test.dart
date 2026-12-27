@@ -1,15 +1,10 @@
 import 'package:app/app.dart';
-import 'package:app/schema/module_schema.dart';
+import 'package:app/config/app_theme.dart';
+import 'package:app/engine/share_state.dart';
 import 'package:app/ui/icons/app_icons.dart';
 import 'package:app/ui/shell/app_shell.dart';
-import 'package:app/config/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-class _Empty implements ModuleRepository {
-  @override
-  Future<List<RowData>> load(ModuleSchema schema) async => const [];
-}
 
 void main() {
   testWidgets('app builds RTL with home content', (tester) async {
@@ -18,28 +13,37 @@ void main() {
     final dir = Directionality.of(tester.element(find.byType(AppShell)));
     expect(dir, TextDirection.rtl);
     expect(find.text('الرئيسية'), findsWidgets);
+    expect(find.text('إيقاف المشاركة'), findsOneWidget);
   });
 
-  testWidgets('list shows skeleton then rows', (tester) async {
+  testWidgets('devices tab shows a connected device', (tester) async {
     await tester.pumpWidget(const App());
-    await tester.tap(find.text('العناصر').last);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('محمد أبو سالم'), findsNothing);
-    await tester.pump(const Duration(milliseconds: 900));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('محمد أبو سالم'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('الأجهزة').last);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('جوال آية'), findsOneWidget);
   });
 
-  testWidgets('empty repository shows designed empty state', (tester) async {
+  testWidgets('settings tab shows save button', (tester) async {
+    await tester.pumpWidget(const App());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('حفظ الإعدادات'), findsOneWidget);
+  });
+
+  testWidgets('toggle share stops sharing', (tester) async {
+    final controller = ShareController();
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('ar'),
       theme: AppTheme.build(Brightness.light),
-      home: AppShell(repository: _Empty()),
+      home: AppShell(controller: controller),
     ));
-    await tester.tap(find.text('العناصر').last);
-    await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text(itemsSchema.emptyHint), findsOneWidget);
+    expect(controller.state.run, RunState.running);
+    await tester.tap(find.text('إيقاف المشاركة'));
+    await tester.pump();
+    expect(controller.state.run, RunState.stopped);
   });
 
   testWidgets('with animations disabled content appears without delay', (tester) async {
@@ -48,7 +52,7 @@ void main() {
       child: App(),
     ));
     await tester.pump();
-    expect(find.textContaining('مرحباً'), findsOneWidget);
+    expect(find.text('إيقاف المشاركة'), findsOneWidget);
   });
 
   testWidgets('directional icons mirror in RTL only', (tester) async {
