@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share-Net · 3 اتجاهات للواجهة</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/changa@5.0.20/index.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/el-messiri@5.0.19/index.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/tajawal@5.0.20/index.css');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e0f12;color:#e7e7ea;font-family:Tajawal,system-ui,sans-serif;padding:20px 12px 60px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:430px;margin:0 auto}
+.lead{text-align:center;margin:6px 0 26px}
+.lead h1{font-family:Changa,sans-serif;font-size:24px;font-weight:700;letter-spacing:-.3px}
+.lead p{color:#9aa0a8;font-size:14px;margin-top:6px;line-height:1.7}
+.dir{margin:0 0 40px}
+.dirhead{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0 4px}
+.badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:Changa;font-weight:700;font-size:17px;color:#0e0f12}
+.dirhead h2{font-family:Changa;font-size:18px;font-weight:700}
+.dirhead .tag{color:#9aa0a8;font-size:12.5px;margin-top:2px}
+.phone{border-radius:34px;padding:10px;background:#000;box-shadow:0 14px 40px rgba(0,0,0,.5);position:relative}
+.screen{border-radius:26px;overflow:hidden;position:relative;height:620px}
+.specs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 4px 0}
+.spec{font-size:11.5px;color:#c7ccd3;background:#1b1d22;border:1px solid #2a2d34;border-radius:20px;padding:4px 11px}
+.nums{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+/* ===== shared screen scaffold ===== */
+.st{display:flex;flex-direction:column;height:100%;position:relative}
+.sbar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;opacity:.9}
+.body{flex:1;overflow:hidden;padding:4px 16px 0}
+.nav{height:66px;display:flex;align-items:center;justify-content:space-around;padding-bottom:8px}
+.nav .ni{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;opacity:.6}
+.nav .ni.on{opacity:1}
+.ic{width:24px;height:24px;display:block}
+.title{display:flex;align-items:center;gap:9px;margin:8px 2px 14px}
+.title .nm{font-size:19px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;padding:5px 12px;border-radius:20px}
+.dot{width:8px;height:8px;border-radius:50%}
+@keyframes bp{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes fl{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="lead">
+  <h1>Share‑Net — ثلاثة اتجاهات</h1>
+  <p>الشاشة الرئيسية وقت المشاركة شغّالة. التوقيع من عالم «كرت نت» نفسه.<br>اختَر واحداً وأبني عليه الهيكل الكامل.</p>
+</div>
+
+<!-- ============ DIRECTION A — الكرت ============ -->
+<div class="dir">
+  <div class="dirhead">
+    <div class="badge" style="background:#E8B33A">A</div>
+    <div><h2>الكرت</h2><div class="tag">بطاقة نت ملموسة · خردلي على فحمي · خط Changa</div></div>
+  </div>
+  <div class="phone"><div class="screen" style="background:#15171C;color:#F2E9D6;font-family:Changa,sans-serif">
+    <div class="st">
+      <div class="sbar" style="color:#8a8f98"><span class="nums">9:41</span><span>⌁ ▮▮▮</span></div>
+      <div class="body">
+        <div class="title">
+          <span class="nm" style="color:#E8B33A">كرت نت</span>
+          <span class="pill" style="margin-inline-start:auto;background:#1f2a1c;color:#9fdc7a"><span class="dot" style="background:#6fd34a"></span> شغّال · واي فاي</span>
+        </div>
+        <!-- THE CARD -->
+        <div style="position:relative;background:#1E2128;border:1px solid #2d313a;border-radius:18px;padding:16px 16px 14px;margin-bottom:14px">
+          <div style="position:absolute;inset-inline:0;top:52px;height:1px;border-top:2px dashed #3a3f49"></div>
+          <span style="position:absolute;right:-7px;top:46px;width:14px;height:14px;border-radius:50%;background:#15171C"></span>
+          <span style="position:absolute;left:-7px;top:46px;width:14px;height:14px;border-radius:50%;background:#15171C"></span>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:12px;color:#8a8f98">اسم الشبكة</div>
+            <div style="font-size:11px;color:#E8B33A;letter-spacing:1px">● كرت نت ●</div>
+          </div>
+          <div class="nums" style="font-size:18px;font-weight:700;margin-top:2px;direction:ltr;text-align:right">DIRECT‑wl‑كرت</div>
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <div style="flex:1">
+              <div style="font-size:12px;color:#8a8f98">كلمة السر</div>
+              <div class="nums" style="font-size:20px;font-weight:700;color:#E8B33A;letter-spacing:3px">7 4 2 9 •••</div>
+            </div>
+            <div style="width:70px;height:70px;border-radius:10px;background:#fff;padding:6px">__QR__</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <div style="flex:1;background:#1E2128;border-radius:14px;padding:11px 13px"><div style="font-size:11px;color:#8a8f98">تنزيل</div><div class="nums" style="font-size:17px;font-weight:700;color:#6fd34a">2.4 م/ث</div></div>
+          <div style="flex:1;background:#1E2128;border-radius:14px;padding:11px 13px"><div style="font-size:11px;color:#8a8f98">رفع</div><div class="nums" style="font-size:17px;font-weight:700">0.8 م/ث</div></div>
+        </div>
+        <div style="font-size:13px;color:#8a8f98;margin:0 2px 8px">الأجهزة المتصلة · <span class="nums">2</span></div>
+        <div style="background:#1E2128;border-radius:14px;padding:4px 14px">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2a2d34"><span style="width:9px;height:9px;border-radius:50%;background:#6fd34a"></span><span style="flex:1;font-size:14px">جوال آية</span><span class="nums" style="font-size:12px;color:#8a8f98">184 م.ب</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0"><span style="width:9px;height:9px;border-radius:50%;background:#6fd34a"></span><span style="flex:1;font-size:14px">آيفون محمد</span><span class="nums" style="font-size:12px;color:#8a8f98">63 م.ب</span></div>
+        </div>
+        <button style="width:100%;margin-top:16px;height:46px;border:0;border-radius:14px;background:#E8B33A;color:#15171C;font-family:Changa;font-weight:700;font-size:16px">إيقاف المشاركة</button>
+      </div>
+      <div class="nav" style="background:#1A1D23;border-top:1px solid #2a2d34">
+        <div class="ni on" style="color:#E8B33A"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 11h18"/></svg>الرئيسية</div>
+        <div class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg>الأجهزة</div>
+        <div class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>الإعدادات</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="specs"><span class="spec">التوقيع: حافة الكرت المثقّبة + شريط الكشط</span><span class="spec">QR للآيفون داخل الكرت</span><span class="spec">شريط سفلي صلب</span></div>
+</div>
+
+<!-- ============ DIRECTION B — الإشارة ============ -->
+<div class="dir">
+  <div class="dirhead">
+    <div class="badge" style="background:#FF6B5A">B</div>
+    <div><h2>الإشارة</h2><div class="tag">حلقات بثّ حيّة · مرجاني وأزرق رمادي · خط El Messiri</div></div>
+  </div>
+  <div class="phone"><div class="screen" style="background:#F4F6F8;color:#26303B;font-family:'El Messiri',sans-serif">
+    <div class="st">
+      <div class="sbar" style="color:#6b7684"><span class="nums">9:41</span><span>⌁ ▮▮▮</span></div>
+      <div class="body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 2px 4px">
+          <span style="font-size:19px;font-weight:700">كرت نت</span>
+          <span class="pill" style="background:#e4f4 ;background:#e2f3ea;color:#1c7a4a"><span class="dot" style="background:#23a35f"></span> شغّال</span>
+        </div>
+        <!-- radial hero -->
+        <div style="position:relative;height:214px;display:grid;place-items:center;margin:2px 0 6px">
+          <span style="position:absolute;width:150px;height:150px;border:2px solid #FF6B5A;border-radius:50%;opacity:.35;animation:bp 3s ease-out infinite"></span>
+          <span style="position:absolute;width:150px;height:150px;border:2px solid #FF6B5A;border-radius:50%;opacity:.35;animation:bp 3s ease-out infinite 1.5s"></span>
+          <span style="position:absolute;width:150px;height:150px;border:1px solid #cdd6df;border-radius:50%"></span>
+          <span style="position:absolute;width:214px;height:214px;border:1px solid #dde4ea;border-radius:50%"></span>
+          <div style="width:104px;height:104px;border-radius:50%;background:#26303B;color:#fff;display:grid;place-items:center;text-align:center;z-index:2">
+            <div><div class="nums" style="font-size:24px;font-weight:700;color:#FF8B7D">2.4</div><div style="font-size:11px;opacity:.7;margin-top:-2px">ميجا/ث</div></div>
+          </div>
+          <span style="position:absolute;top:30px;right:52px;background:#fff;border:1px solid #e2e8ee;border-radius:16px;font-size:11px;padding:3px 9px">آية</span>
+          <span style="position:absolute;bottom:34px;left:48px;background:#fff;border:1px solid #e2e8ee;border-radius:16px;font-size:11px;padding:3px 9px">آيفون محمد</span>
+        </div>
+        <!-- iphone qr strip -->
+        <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6ebf0;border-radius:16px;padding:10px 12px;margin-bottom:12px">
+          <div style="width:54px;height:54px;border-radius:9px;background:#fff;border:1px solid #eee;padding:4px">__QR__</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:700">للآيفون: صوّر الرمز</div><div style="font-size:11.5px;color:#6b7684">يتصل ويضبط البروكسي تلقائياً</div></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1;background:#fff;border:1px solid #e6ebf0;border-radius:14px;padding:10px 12px"><div style="font-size:11px;color:#6b7684">الأجهزة</div><div class="nums" style="font-size:17px;font-weight:700">2</div></div>
+          <div style="flex:1;background:#fff;border:1px solid #e6ebf0;border-radius:14px;padding:10px 12px"><div style="font-size:11px;color:#6b7684">رفع</div><div class="nums" style="font-size:17px;font-weight:700">0.8 م/ث</div></div>
+        </div>
+      </div>
+      <div class="nav" style="background:#fff;border-top:1px solid #e6ebf0">
+        <div class="ni on" style="color:#FF6B5A"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11"/></svg>البثّ</div>
+        <div class="ni" style="color:#8c96a1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg>الأجهزة</div>
+        <div class="ni" style="color:#8c96a1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>الإعدادات</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="specs"><span class="spec">التوقيع: حلقات الإشارة النابضة</span><span class="spec">السرعة في قلب العقدة</span><span class="spec">QR آيفون بشريط</span></div>
+</div>
+
+<!-- ============ DIRECTION C — الجسر ============ -->
+<div class="dir">
+  <div class="dirhead">
+    <div class="badge" style="background:#C07A33">C</div>
+    <div><h2>الجسر</h2><div class="tag">عبور الإنترنت بين جهازين · نحاس على كريم دافئ · خط Tajawal</div></div>
+  </div>
+  <div class="phone"><div class="screen" style="background:#F3EDE4;color:#2A2622;font-family:Tajawal,sans-serif">
+    <div class="st">
+      <div class="sbar" style="color:#8c8276"><span class="nums">9:41</span><span>⌁ ▮▮▮</span></div>
+      <div class="body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 2px 12px">
+          <span style="font-size:19px;font-weight:700">كرت نت</span>
+          <span class="pill" style="background:#efe2d2;color:#8a5a1e"><span class="dot" style="background:#C07A33"></span> المشاركة شغّالة</span>
+        </div>
+        <!-- bridge hero -->
+        <div style="background:#fff;border:1px solid #e7ddce;border-radius:18px;padding:16px 14px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="text-align:center;width:66px"><div style="width:46px;height:46px;margin:0 auto;border-radius:12px;background:#2A2622;color:#F3EDE4;display:grid;place-items:center">آ</div><div style="font-size:11px;margin-top:5px;color:#6b6258">آيفون</div></div>
+            <svg viewBox="0 0 120 40" style="flex:1;height:40px" fill="none"><path d="M6 20h108" stroke="#e2d6c4" stroke-width="3" stroke-linecap="round"/><path d="M6 20h108" stroke="#C07A33" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 22" style="animation:fl 1.1s linear infinite"/></svg>
+            <div style="text-align:center;width:66px"><div style="width:46px;height:46px;margin:0 auto;border-radius:12px;background:#C07A33;color:#fff;display:grid;place-items:center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/></svg></div><div style="font-size:11px;margin-top:5px;color:#6b6258">جهازك</div></div>
+          </div>
+          <div class="nums" style="text-align:center;font-size:13px;color:#8a5a1e;margin-top:10px">2.4 ⬇ / 0.8 ⬆ ميجا/ث</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e7ddce;border-radius:16px;padding:10px 12px;margin-bottom:12px">
+          <div style="width:54px;height:54px;border-radius:9px;background:#fff;border:1px solid #eee;padding:4px">__QR__</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:700">مشاركة للآيفون</div><div style="font-size:11.5px;color:#6b6258">صوّر الرمز للاتصال فوراً</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e7ddce;border-radius:16px;padding:4px 14px">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #efe6d9"><span style="width:9px;height:9px;border-radius:50%;background:#C07A33"></span><span style="flex:1;font-size:14px">جوال آية</span><span class="nums" style="font-size:12px;color:#8c8276">184 م.ب</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0"><span style="width:9px;height:9px;border-radius:50%;background:#C07A33"></span><span style="flex:1;font-size:14px">آيفون محمد</span><span class="nums" style="font-size:12px;color:#8c8276">63 م.ب</span></div>
+        </div>
+      </div>
+      <div class="nav" style="background:#fff;border-top:1px solid #e7ddce">
+        <div class="ni on" style="color:#C07A33"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16a8 8 0 0 1 16 0" /><circle cx="4" cy="16" r="1.4" fill="currentColor"/><circle cx="20" cy="16" r="1.4" fill="currentColor"/></svg>الجسر</div>
+        <div class="ni" style="color:#9a9084"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg>الأجهزة</div>
+        <div class="ni" style="color:#9a9084"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>الإعدادات</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="specs"><span class="spec">التوقيع: جسر العبور المضيء بالتدفّق</span><span class="spec">جهازك ↔ الآيفون</span><span class="spec">نحاس دافئ</span></div>
+</div>
+
+<p style="text-align:center;color:#7d838c;font-size:13px;margin-top:10px">A الكرت · B الإشارة · C الجسر — قل لي الحرف.</p>
+</div>
+<script>
+var QR='<svg viewBox="0 0 100 100" width="100%" height="100%" shape-rendering="crispEdges">'+
+'<rect width="100" height="100" fill="#fff"/>';
+var seed=0;function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+for(var y=0;y<10;y++)for(var x=0;x<10;x++){if(rnd()>0.5)QR+='<rect x="'+(x*10)+'" y="'+(y*10)+'" width="10" height="10" fill="#111"/>'}
+QR+='<rect x="0" y="0" width="30" height="30" fill="#fff"/><rect x="0" y="0" width="30" height="30" fill="none" stroke="#111" stroke-width="6"/><rect x="12" y="12" width="6" height="6" fill="#111"/>';
+QR+='<rect x="70" y="0" width="30" height="30" fill="#fff"/><rect x="70" y="0" width="30" height="30" fill="none" stroke="#111" stroke-width="6"/><rect x="82" y="12" width="6" height="6" fill="#111"/>';
+QR+='<rect x="0" y="70" width="30" height="30" fill="#fff"/><rect x="0" y="70" width="30" height="30" fill="none" stroke="#111" stroke-width="6"/><rect x="12" y="82" width="6" height="6" fill="#111"/>';
+QR+='</svg>';
+document.body.innerHTML=document.body.innerHTML.split('__QR__').join(QR);
+</script>
+</body>
+</html>
