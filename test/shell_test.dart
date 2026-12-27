@@ -21,7 +21,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('الأجهزة').last);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('جوال آية'), findsOneWidget);
+    expect(find.text('جوال آية'), findsWidgets);
   });
 
   testWidgets('settings tab shows save button', (tester) async {

@@ -126,7 +126,7 @@ class _DeviceCard extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           AppIcon(danger ? AppIconData.close : AppIconData.check, size: 18, color: color),
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color)),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color))),
         ]),
       ),
     );
