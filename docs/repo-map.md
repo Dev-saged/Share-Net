@@ -1,33 +1,37 @@
 # خريطة المستودع — Share-Net (كرت نت)
 
-تطبيق Flutter لمشاركة الإنترنت بلا روت (أندرويد + آيفون عبر QR). المحرك native Kotlin عبر channels.
+تطبيق **Kotlin native + WebView** خفيف (~2 م.ب) لمشاركة الإنترنت بلا روت (أندرويد + آيفون عبر QR). الواجهة HTML واحدة داخل WebView، والمحرك Kotlin، والجسر JavaScriptInterface. (نسخة Flutter محفوظة في فرع `flutter-version` للرجوع.)
 
-## البنية
-- `lib/main.dart` · `lib/app.dart` — الإقلاع + MaterialApp (RTL، ثيم فاتح/داكن، SystemBarsFrame).
-- `lib/config/brand_config.dart` — الهوية الوحيدة (الاسم/ألوان OKLCH اتجاه الكرت/خط Changa/المستودع).
-- `lib/config/app_theme.dart` · `oklch.dart` — الثيم وتحويل OKLCH + تباين.
-- `lib/engine/share_state.dart` — ShareController + ShareState (يربط المحرك عبر القناة، تراجع لعيّنة عرض خارج الأندرويد).
-- `lib/ui/shell/app_shell.dart` — 3 تبويبات: الرئيسية/الأجهزة/الإعدادات.
-- `lib/ui/screens/` — home_screen (بطل الكرت + QR آيفون) · devices_screen · settings_screen · iphone_sheet.
-- `lib/ui/widgets/bits.dart` — Ltr (عزل الأرقام) + QrView (عرض؛ يُستبدل بـQR حقيقي).
-- `lib/ui/icons/app_icons.dart` — أيقونات مرسومة يدوياً. `lib/ui/motion/` — طقم الحركة. `lib/ui/system_bars.dart` — أشرطة النظام.
-- `lib/update/` — نظام التحديث داخل التطبيق (من القالب).
+## الواجهة (WebView)
+- `app/src/main/assets/index.html` — كل الواجهة بهوية الكرت (RTL، Changa من asset، كهرماني/فحمي). 3 تبويبات: الرئيسية/الأجهزة/الإعدادات، وضع مرسل/مستقبل، QR حقيقي للآيفون + رابط PAC.
+- `app/src/main/assets/qrcode.js` — qrcode-generator (أوفلاين، يرسم QR فعلياً).
+- `app/src/main/assets/fonts/Changa.ttf` — الخط العربي.
+- يتصل بالمحرك عبر `window.AndroidBridge`: `state()` استطلاع كل ثانية + `window.__onState(json)` دفع من المحرك.
 
-## المحرك الأصلي (Kotlin) — `native/android/`
-- `engine/WifiDirect.kt` — مجموعة Wi‑Fi Direct للمرسل.
-- `engine/HttpProxy.kt` (8080) · `engine/SocksProxy.kt` (1080) · `engine/PacServer.kt` (8083، PAC+بوابة).
-- `engine/RelayService.kt` — خدمة أمامية تدير الكل + تبثّ الحالة. `engine/EngineChannel.kt` — جسر Dart.
-- `MainActivity.kt` (يسجّل UpdateChannel + EngineChannel) · `UpdateChannel.kt`.
-- `jniLibs/` — libhev-socks5-tunnel (MIT) لنفق المستقبل لاحقاً.
-- `tools/bootstrap.py` يولّد android/ios ويَنسخ المحرك + jniLibs + يضيف الأذونات والخدمة وapplicationId.
+## المحرك (Kotlin) — `app/src/main/java/com/devsaged/sharenet/`
+- `MainActivity.kt` — WebView + أذونات التشغيل + تحضير VpnService + addJavascriptInterface.
+- `WebBridge.kt` — `@JavascriptInterface`: start/stop/save/kick/limit/recvStart/recvStop/openWifiSettings/state، ويدفع الحالة لـJS.
+- `WifiDirect.kt` — مجموعة Wi‑Fi Direct للمرسل (SSID/كلمة سر مخصّصة API29+).
+- `HttpProxy.kt` (8080) · `SocksProxy.kt` (1080) · `PacServer.kt` (8083، PAC+بوابة).
+- `RelayService.kt` — خدمة أمامية تدير الكل + `object EngineState` + إعادة اتصال كل ثانية + عدّاد استهلاك.
+- `Policy.kt` — طرد/تحديد سرعة مفروض داخل البروكسي (block set + throttle لكل IP).
+
+## نفق VPN للمستقبل — `app/src/main/java/hev/sockstun/`
+- `TProxyService.kt` — VpnService يبني tun (mtu 8500، 198.18.0.1) ويشغّل `TProxyStartService`.
+- `app/src/main/jniLibs/` — libhev-socks5-tunnel (MIT) لـarm64 + armv7.
 
 ## البناء
-- `.github/workflows/build.yml` — bootstrap → launcher icons → analyze → test → توقيع (أسرار) → APK متعدد ABI → Release.
-- التوقيع من أسرار GitHub (keystore خارج المستودع). `docs/releases/vX.Y.Z.md` ملاحظات الإصدار.
+- `.github/workflows/build.yml` — JDK17 → SDK35 → Gradle 8.11.1 → `assembleRelease` → توقيع من أسرار GitHub → APK لكل ABI + SHA256SUMS → Release على main.
+- `app/build.gradle.kts` — applicationId `com.devsaged.sharenet`، minSdk 26/target 35، splits arm64+armv7، توقيع من env (SIGNING_*).
+- التوقيع من أسرار GitHub فقط (keystore خارج المستودع). `docs/releases/vX.Y.Z.md` ملاحظات الإصدار.
 
 ## التوثيق
 - `docs/analysis/` تحليل الـAPK الأصلي + المنافسين + آلية الآيفون + المواصفة. `DESIGN.md` هوية الكرت.
 
+## يحتاج
+- 4 أسرار GitHub يدوياً (KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD) من `sharenet-signing.zip`.
+- اختبار فعلي على جهازين (مرسل↔مستقبل).
+
 ## Solved bugs
-- تجاوز التخطيط عند الخط 1.6× (شريحة الحالة/الأزرار) — حُلّ بـFlexible/ellipsis.
-- مؤقّتات StaggeredEntrance في الاختبارات — pumpAndSettle.
+- حجم Flutter 49 م.ب — حُلّ بالتحويل إلى WebView native (~2 م.ب).
+- تسمية APK مكررة `.apk.apk` في CI — حُلّت بـregex ABI صحيح.

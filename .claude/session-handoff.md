@@ -1,28 +1,20 @@
-# Share-Net — session handoff
+# Session handoff — Share-Net (كرت نت)
 
-## الحالة (2026-12-28)
-- الأساس: Flutter (قالب Dev-saged)، الحزمة `com.devsaged.sharenet`، minSdk 26.
-- main **أخضر**: يبني APK قابلاً للتثبيت (مفتاح مؤقّت حتى تُضاف أسرار التوقيع).
-- الواجهة: اتجاه «الكرت» كاملة (رئيسية/أجهزة/إعدادات + ورقة الآيفون) ببيانات عرض + متحكّم.
-- المحرك (Kotlin) في `native/android/engine/` يُدمج عبر `tools/bootstrap.py`:
-  WifiDirect + HttpProxy(8080) + SocksProxy(1080) + PacServer(8083) + RelayService + EngineChannel.
-- Dart ↔ المحرك عبر القناة (`sharenet/engine`/`sharenet/events`)؛ خارج الأندرويد يعمل بعيّنة عرض.
-- الدخول/الترخيص: مؤجّل (التطبيق مفتوح). keystore خارج المستودع (أسرار GitHub).
+## الحالة الآن
+- التطبيق **Kotlin native + WebView** خفيف. آخر CI على `feature/webview-lite` نجح، والـAPK: arm64 ≈ 2.0 م.ب، armv7 ≈ 1.9 م.ب (كان Flutter 49 م.ب).
+- main يحمل الآن نسخة WebView (بعد التبديل). نسخة Flutter محفوظة في فرع `flutter-version`.
+- الإصدار 0.3.0 (versionCode 3).
 
 ## القرارات
-- Flutter للواجهة + محرك Kotlin. اتجاه A «الكرت». اسم الحزمة com.devsaged.sharenet. الدخول مؤجّل.
-
-## أُنجز في v0.2.0
-- QR حقيقي (qr_flutter) · نفق VPN للمستقبل (hev.sockstun.TProxyService) · فرض الطرد/الحد في البروكسي (Policy) · NetworkCallback + إعادة إنشاء المجموعة · واجهة المستقبل.
+- تراجُع عن Flutter إلى WebView خفيف بطلب ساجد («الأخفّ مثل الأصلي»).
+- الدخول مؤجّل (التطبيق مفتوح). المحرك منقول من مواصفة الأصلي + نفس libhev-socks5-tunnel (MIT).
+- keystore خارج المستودع — أسرار GitHub فقط. سُلّم لساجد في `sharenet-signing.zip`.
 
 ## مفتوح / التالي
-1. **اختبار على جهازين** (الوحيد المتبقّي للتحقق): تشغيل المشاركة والاستقبال فعلياً سامسونج↔آيفون/أندرويد وضبط ما يظهر.
-2. إضافة أسرار التوقيع (KEYSTORE_BASE64/…) لتفعيل النشر الموقّع + التحديث داخل التطبيق.
-3. مميزات مقتبسة مخطّطة: غرفة انتظار، صلاحيات ضيوف زمنية، طبيب شبكة، رسوم استهلاك 7 أيام.
-4. (لاحقاً) ربط الدخول على الخادم + «اليوزر الدائم».
-5. ثانوي: معرض اللقطات (workflow Kotlin لا ينطبق على Flutter)، وفشل Update code index.
+- **ساجد**: أضف 4 أسرار GitHub يدوياً (KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD) من `sharenet-signing.zip` ليخرج APK موقّع في الإصدارات.
+- **ساجد**: اختبار فعلي على جهازين (سامسونج مرسل ↔ آيفون/أندرويد مستقبل): تشغيل المشاركة، مسح QR من الآيفون، قياس الثبات والسرعة.
+- تطوير لاحق معروض ولم يُنفّذ: منفذ smali أمين للمحرك الأصلي لأقصى تطابق؛ ميزات مقتبسة (غرفة انتظار، تذاكر ضيوف، طبيب شبكة، رسوم استهلاك)؛ دخول/يوزر دائم على الخادم.
 
-## ملاحظات بناء
-- `android/ios` يولّدهما bootstrap في الـCI (لا محلياً). المحرك يُنسخ للحزمة عبر bootstrap.
-- اختبارات القشرة تحتاج عرضاً طويلاً (العناصر في ListView)؛ التبويبات تستخدم pumpAndSettle.
-- لوحة التباين `test/brand_contrast_test.dart` تمرّ (ألوان BrandConfig محسوبة).
+## أوامر
+- بناء: `gradle assembleRelease` (CI: JDK17 + SDK35 + Gradle 8.11.1).
+- الواجهة كلها في `app/src/main/assets/index.html`.
