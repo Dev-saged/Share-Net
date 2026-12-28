@@ -1,0 +1,4 @@
+-keep class hev.sockstun.** { *; }
+-keepclasseswithmembernames class * { native <methods>; }
+-keepattributes JavascriptInterface
+-keep class com.devsaged.sharenet.WebBridge { *; }
