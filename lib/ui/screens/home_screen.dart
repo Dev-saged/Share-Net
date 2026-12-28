@@ -25,6 +25,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _showPass = false;
+  final TextEditingController _host = TextEditingController(text: '192.168.49.1');
+
+  @override
+  void dispose() {
+    _host.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final b = context.brand;
         final theme = Theme.of(context);
         final running = s.run == RunState.running;
+        if (s.mode == ShareMode.receiver) return _receiverView(context, b);
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
@@ -52,6 +60,92 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _receiverView(BuildContext context, BrandColors b) {
+    final c = widget.controller;
+    final on = c.receiverOn;
+    final color = on ? const Color(0xFF6FD34A) : b.mute;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      children: [
+        Row(children: [
+          Text('كرت نت', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: b.accent)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                  const SizedBox(width: 7),
+                  Text(on ? 'متصل · يستقبل' : 'غير متصل', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: color)),
+                ]),
+              ),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: b.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: b.line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('استقبال الإنترنت', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: b.ink)),
+            const SizedBox(height: 6),
+            Text('اتصل بشبكة المرسل (DIRECT-wl-…) من إعدادات الواي فاي، ثم اضغط اتصال ليمرّ كل الجهاز عبر المرسل.',
+                style: TextStyle(fontSize: 13, height: 1.6, color: b.mute)),
+            const SizedBox(height: 12),
+            Text('عنوان المرسل', style: TextStyle(fontSize: 13, color: b.mute)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _host,
+              textDirection: TextDirection.ltr,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: b.line.withValues(alpha: 0.25),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: b.line)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: b.line)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: b.accent, width: 1.5)),
+              ),
+            ),
+            if (c.receiverNeedsPermission)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text('امنح إذن VPN من النظام ثم اضغط «اتصال» مرة أخرى.',
+                    style: TextStyle(fontSize: 12.5, color: b.danger)),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 16),
+        PressScaleButton(
+          onTap: () {
+            Haptics.confirm(context);
+            if (on) {
+              c.stopReceiver();
+            } else {
+              c.startReceiver(host: _host.text.trim());
+            }
+          },
+          child: Container(
+            height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: on ? const Color(0xFFB4442E) : _amber, borderRadius: BorderRadius.circular(15)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              AppIcon(on ? AppIconData.stop : AppIconData.play, size: 22, color: on ? _cream : _cardBg),
+              const SizedBox(width: 8),
+              Text(on ? 'قطع الاتصال' : 'اتصال',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: on ? _cream : _cardBg)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('ملاحظة: البروكسي يمرّر التصفّح والرسائل؛ بعض المكالمات والألعاب قد لا تعمل.',
+            style: TextStyle(fontSize: 12, color: b.mute)),
+      ],
     );
   }
 

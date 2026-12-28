@@ -1,10 +1,13 @@
 package {{PACKAGE}}
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.VpnService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import hev.sockstun.TProxyService
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
@@ -37,6 +40,38 @@ object EngineChannel {
                     call.argument<String>("name")?.let { EngineState.networkName = it }
                     call.argument<String>("wifiPassword")?.let { EngineState.wifiPassword = it }
                     call.argument<String>("connectPassword")?.let { EngineState.connectPassword = it }
+                    result.success(true)
+                }
+                "kick" -> {
+                    val ip = call.argument<String>("ip")
+                    if (ip != null) Policy.setBlocked(ip, call.argument<Boolean>("blocked") ?: true)
+                    result.success(true)
+                }
+                "limit" -> {
+                    val ip = call.argument<String>("ip")
+                    if (ip != null) Policy.setLimit(ip, call.argument<Int>("kbps") ?: 0)
+                    result.success(true)
+                }
+                "startReceiver" -> {
+                    val prep = VpnService.prepare(app)
+                    if (prep != null) {
+                        try {
+                            prep.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            (context as? Activity ?: app).startActivity(prep)
+                        } catch (_: Exception) {
+                        }
+                        result.success("need_permission")
+                    } else {
+                        val i = Intent(app, TProxyService::class.java)
+                            .setAction(TProxyService.ACTION_CONNECT)
+                            .putExtra(TProxyService.EXTRA_HOST, call.argument<String>("host") ?: "192.168.49.1")
+                            .putExtra(TProxyService.EXTRA_PORT, call.argument<Int>("port") ?: 1080)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) app.startForegroundService(i) else app.startService(i)
+                        result.success(true)
+                    }
+                }
+                "stopReceiver" -> {
+                    app.startService(Intent(app, TProxyService::class.java).setAction(TProxyService.ACTION_DISCONNECT))
                     result.success(true)
                 }
                 "getState" -> result.success(EngineState.snapshot)

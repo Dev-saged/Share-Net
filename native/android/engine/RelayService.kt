@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -55,6 +56,9 @@ class RelayService : Service() {
     private var lastDown = 0L
     private var lastUp = 0L
     private var lastTick = 0L
+    @Volatile private var net: Network? = null
+    private var netCb: ConnectivityManager.NetworkCallback? = null
+    private var lastGroupTry = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -76,6 +80,7 @@ class RelayService : Service() {
     }
 
     private fun upstream(): Network? {
+        net?.let { return it }
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         for (n in cm.allNetworks) {
             val caps = cm.getNetworkCapabilities(n) ?: continue
@@ -89,11 +94,47 @@ class RelayService : Service() {
         return null
     }
 
+    private fun registerNet() {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val req = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(n: Network) {
+                val caps = cm.getNetworkCapabilities(n) ?: return
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                ) {
+                    net = n
+                }
+            }
+
+            override fun onLost(n: Network) {
+                if (net == n) net = null
+            }
+        }
+        netCb = cb
+        try {
+            cm.registerNetworkCallback(req, cb)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun unregisterNet() {
+        val cb = netCb ?: return
+        try {
+            (getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(cb)
+        } catch (_: Exception) {
+        }
+        netCb = null
+    }
+
     private fun startSharing() {
         if (running) return
         running = true
         startForegroundSafe()
         acquireWake()
+        registerNet()
         http = HttpProxy(HTTP_PORT) { upstream() }.also { it.start() }
         socks = SocksProxy(SOCKS_PORT) { upstream() }.also { it.start() }
         pac = PacServer(PAC_PORT, "192.168.49.1", HTTP_PORT).also { it.start() }
@@ -112,6 +153,8 @@ class RelayService : Service() {
             wifi.removeGroup { }
         } catch (_: Exception) {
         }
+        unregisterNet()
+        net = null
         releaseWake()
         EngineState.push(mapOf("run" to "stopped"))
         stopForegroundCompat()
@@ -128,13 +171,19 @@ class RelayService : Service() {
                 val downBps = ((down - lastDown) * 1000 / dt).coerceAtLeast(0)
                 val upBps = ((up - lastUp) * 1000 / dt).coerceAtLeast(0)
                 lastDown = down; lastUp = up; lastTick = now
+                // إعادة إنشاء المجموعة إن سقطت أثناء التشغيل (كل 8 ثوانٍ كحد).
+                if (running && info == null && now - lastGroupTry > 8000) {
+                    lastGroupTry = now
+                    wifi.createGroup(EngineState.networkName, EngineState.wifiPassword) { }
+                }
                 val devices = (info?.clientNames ?: emptyList()).mapIndexed { i, name ->
+                    val ip = "192.168.49.${i + 2}"
                     mapOf(
                         "name" to name,
-                        "ip" to "192.168.49.${i + 2}",
-                        "usedBytes" to 0,
-                        "blocked" to false,
-                        "limitKbps" to 0,
+                        "ip" to ip,
+                        "usedBytes" to Policy.bytesOf(ip),
+                        "blocked" to Policy.isBlocked(ip),
+                        "limitKbps" to Policy.limitOf(ip),
                     )
                 }
                 EngineState.push(

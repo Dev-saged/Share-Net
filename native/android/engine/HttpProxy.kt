@@ -54,6 +54,11 @@ class HttpProxy(
         connections.incrementAndGet()
         try {
             client.soTimeout = 30000
+            val clientIp = client.inetAddress?.hostAddress
+            if (Policy.isBlocked(clientIp)) {
+                refused.incrementAndGet()
+                return
+            }
             val cin = client.getInputStream()
             val line = readLine(cin) ?: return
             val parts = line.split(" ")
@@ -142,9 +147,10 @@ class HttpProxy(
     }
 
     private fun pipe(a: Socket, b: Socket) {
+        val clientIp = a.inetAddress?.hostAddress
         val t = Thread {
             try {
-                copy(a.getInputStream(), b.getOutputStream(), bytesUp)
+                copy(a.getInputStream(), b.getOutputStream(), bytesUp, null)
             } catch (_: Exception) {
             } finally {
                 closeQuiet(a); closeQuiet(b)
@@ -153,14 +159,14 @@ class HttpProxy(
         t.isDaemon = true
         t.start()
         try {
-            copy(b.getInputStream(), a.getOutputStream(), bytesDown)
+            copy(b.getInputStream(), a.getOutputStream(), bytesDown, Policy.Throttle(clientIp))
         } catch (_: Exception) {
         } finally {
             closeQuiet(a); closeQuiet(b)
         }
     }
 
-    private fun copy(input: InputStream, output: OutputStream, counter: AtomicLong) {
+    private fun copy(input: InputStream, output: OutputStream, counter: AtomicLong, throttle: Policy.Throttle?) {
         val buf = ByteArray(16384)
         while (true) {
             val n = input.read(buf)
@@ -168,6 +174,7 @@ class HttpProxy(
             output.write(buf, 0, n)
             output.flush()
             counter.addAndGet(n.toLong())
+            throttle?.onBytes(n)
         }
     }
 

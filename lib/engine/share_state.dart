@@ -195,12 +195,53 @@ class ShareController extends ChangeNotifier {
     _set(_state.copyWith(
       devices: _state.devices.map((d) => d.ip == ip ? d.copyWith(blocked: blocked) : d).toList(),
     ));
+    if (_hasEngine) {
+      try {
+        _method.invokeMethod('kick', {'ip': ip, 'blocked': blocked});
+      } catch (_) {}
+    }
   }
 
   void setLimit(String ip, int kbps) {
     _set(_state.copyWith(
       devices: _state.devices.map((d) => d.ip == ip ? d.copyWith(limitKbps: kbps) : d).toList(),
     ));
+    if (_hasEngine) {
+      try {
+        _method.invokeMethod('limit', {'ip': ip, 'kbps': kbps});
+      } catch (_) {}
+    }
+  }
+
+  // حالة المستقبل (جهاز يأخذ النت عبر VPN).
+  bool receiverOn = false;
+  bool receiverNeedsPermission = false;
+
+  Future<void> startReceiver({String host = '192.168.49.1', int port = 1080}) async {
+    if (!_hasEngine) {
+      receiverOn = true;
+      notifyListeners();
+      return;
+    }
+    try {
+      final r = await _method.invokeMethod('startReceiver', {'host': host, 'port': port});
+      if (r == 'need_permission') {
+        receiverNeedsPermission = true;
+      } else {
+        receiverNeedsPermission = false;
+        receiverOn = true;
+      }
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  Future<void> stopReceiver() async {
+    receiverOn = false;
+    notifyListeners();
+    if (!_hasEngine) return;
+    try {
+      await _method.invokeMethod('stopReceiver');
+    } catch (_) {}
   }
 
   void saveNetwork({String? name, String? wifiPassword, String? connectPassword}) {

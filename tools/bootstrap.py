@@ -77,6 +77,13 @@ def patch_manifest(label):
         text = text.replace("</application>", '    <receiver android:name=".UpdateInstallReceiver" android:exported="false"/>\n    </application>', 1)
     if ".RelayService" not in text:
         text = text.replace("</application>", '    <service android:name=".RelayService" android:exported="false" android:foregroundServiceType="connectedDevice"/>\n    </application>', 1)
+    if "hev.sockstun.TProxyService" not in text:
+        vpn = ('    <service android:name="hev.sockstun.TProxyService" '
+               'android:permission="android.permission.BIND_VPN_SERVICE" '
+               'android:exported="false" android:foregroundServiceType="connectedDevice">\n'
+               '      <intent-filter><action android:name="android.net.VpnService"/></intent-filter>\n'
+               '    </service>\n    </application>')
+        text = text.replace("</application>", vpn, 1)
     text = re.sub(r'android:label="[^"]*"', f'android:label="{label}"', text, count=1)
     open(path, "w", encoding="utf-8").write(text)
 
@@ -109,6 +116,18 @@ def patch_native():
     if os.path.isdir(jni_src):
         import shutil
         shutil.copytree(jni_src, os.path.join(ROOT, "android", "app", "src", "main", "jniLibs"), dirs_exist_ok=True)
+    # hev.sockstun.* — يجب أن تبقى في حزمتها (عقد المكتبة الأصلية)، بلا استبدال الحزمة
+    hev_src = os.path.join(ROOT, "native", "android", "hev")
+    if os.path.isdir(hev_src):
+        pkg_rel = package.replace(".", os.sep)
+        pkg_dir = os.path.dirname(path)
+        kroot = pkg_dir[: -len(pkg_rel)] if pkg_dir.endswith(pkg_rel) else pkg_dir
+        hev_dir = os.path.join(kroot, "hev", "sockstun")
+        os.makedirs(hev_dir, exist_ok=True)
+        for fn in sorted(os.listdir(hev_src)):
+            if fn.endswith(".kt"):
+                src = open(os.path.join(hev_src, fn), encoding="utf-8").read()
+                open(os.path.join(hev_dir, fn), "w", encoding="utf-8").write(src)
 
 
 def main():

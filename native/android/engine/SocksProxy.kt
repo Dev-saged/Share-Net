@@ -52,6 +52,11 @@ class SocksProxy(
         connections.incrementAndGet()
         try {
             client.soTimeout = 30000
+            val clientIp = client.inetAddress?.hostAddress
+            if (Policy.isBlocked(clientIp)) {
+                refused.incrementAndGet()
+                return
+            }
             val cin = DataInputStream(client.getInputStream())
             val out = client.getOutputStream()
             // greeting
@@ -119,9 +124,10 @@ class SocksProxy(
     }
 
     private fun pipe(a: Socket, b: Socket) {
+        val clientIp = a.inetAddress?.hostAddress
         val t = Thread {
             try {
-                copy(a.getInputStream(), b.getOutputStream())
+                copy(a.getInputStream(), b.getOutputStream(), null)
             } catch (_: Exception) {
             } finally {
                 closeQuiet(a); closeQuiet(b)
@@ -130,20 +136,21 @@ class SocksProxy(
         t.isDaemon = true
         t.start()
         try {
-            copy(b.getInputStream(), a.getOutputStream())
+            copy(b.getInputStream(), a.getOutputStream(), Policy.Throttle(clientIp))
         } catch (_: Exception) {
         } finally {
             closeQuiet(a); closeQuiet(b)
         }
     }
 
-    private fun copy(input: InputStream, output: OutputStream) {
+    private fun copy(input: InputStream, output: OutputStream, throttle: Policy.Throttle?) {
         val buf = ByteArray(16384)
         while (true) {
             val n = input.read(buf)
             if (n < 0) break
             output.write(buf, 0, n)
             output.flush()
+            throttle?.onBytes(n)
         }
     }
 
