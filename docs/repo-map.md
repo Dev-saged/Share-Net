@@ -1,28 +1,33 @@
-# خريطة المستودع — Share-Net
+# خريطة المستودع — Share-Net (كرت نت)
 
-> المستودع بدأ فاضياً. الكود المصدري لم يُبنَ بعد. هذه الخريطة تُحدَّث مع كل مرحلة.
+تطبيق Flutter لمشاركة الإنترنت بلا روت (أندرويد + آيفون عبر QR). المحرك native Kotlin عبر channels.
 
-## الحالة الحالية
-- `CLAUDE.md` — دليل المشروع وقواعده.
-- `docs/PLAN.md` — خطة التطوير والمراحل والقرارات المفتوحة.
-- `docs/analysis/01-current-apk.md` — تحليل كامل للـAPK الحالي (كرت نت 0.6.9-ct41).
-- `docs/analysis/02-competitors.md` — NetShare + أفضل 5 مشاريع + جدول مقارنة + ما نقتبسه.
-- `docs/analysis/03-iphone-qr-mechanism.md` — آلية الآيفون عبر QR + PAC + البوابة المحلية.
-- `docs/analysis/04-ui-flow-spec.md` — المواصفة الكاملة (جسر + حالات + شاشات + منافذ + أخطاء) لإعادة البناء.
+## البنية
+- `lib/main.dart` · `lib/app.dart` — الإقلاع + MaterialApp (RTL، ثيم فاتح/داكن، SystemBarsFrame).
+- `lib/config/brand_config.dart` — الهوية الوحيدة (الاسم/ألوان OKLCH اتجاه الكرت/خط Changa/المستودع).
+- `lib/config/app_theme.dart` · `oklch.dart` — الثيم وتحويل OKLCH + تباين.
+- `lib/engine/share_state.dart` — ShareController + ShareState (يربط المحرك عبر القناة، تراجع لعيّنة عرض خارج الأندرويد).
+- `lib/ui/shell/app_shell.dart` — 3 تبويبات: الرئيسية/الأجهزة/الإعدادات.
+- `lib/ui/screens/` — home_screen (بطل الكرت + QR آيفون) · devices_screen · settings_screen · iphone_sheet.
+- `lib/ui/widgets/bits.dart` — Ltr (عزل الأرقام) + QrView (عرض؛ يُستبدل بـQR حقيقي).
+- `lib/ui/icons/app_icons.dart` — أيقونات مرسومة يدوياً. `lib/ui/motion/` — طقم الحركة. `lib/ui/system_bars.dart` — أشرطة النظام.
+- `lib/update/` — نظام التحديث داخل التطبيق (من القالب).
 
-## المرجع (نسخة الانطلاق)
-الـAPK الحالي `com.kh.wasl.relay 0.6.9-ct41` = المواصفة التي نعيد البناء منها.
-النسخة الحالية: WebView (`assets/index.html`) + خدمات native + ترخيص Supabase + `recv.apk` مدمج.
+## المحرك الأصلي (Kotlin) — `native/android/`
+- `engine/WifiDirect.kt` — مجموعة Wi‑Fi Direct للمرسل.
+- `engine/HttpProxy.kt` (8080) · `engine/SocksProxy.kt` (1080) · `engine/PacServer.kt` (8083، PAC+بوابة).
+- `engine/RelayService.kt` — خدمة أمامية تدير الكل + تبثّ الحالة. `engine/EngineChannel.kt` — جسر Dart.
+- `MainActivity.kt` (يسجّل UpdateChannel + EngineChannel) · `UpdateChannel.kt`.
+- `jniLibs/` — libhev-socks5-tunnel (MIT) لنفق المستقبل لاحقاً.
+- `tools/bootstrap.py` يولّد android/ios ويَنسخ المحرك + jniLibs + يضيف الأذونات والخدمة وapplicationId.
 
-## المخطط المستهدف (يُنشأ في مرحلة 2)
-```
-app/
-  src/main/java/.../  ui (Compose) · vm (ViewModel) · repo · data · service · relay · proxy · auth · qr
-  src/main/res/       الثيم · الأيقونات · الخطوط
-  BrandConfig.kt      الاسم/الألوان/الخطوط/الوحدات/الترخيص
-.github/workflows/build.yml   بناء/توقيع/نشر ABI متعدد + SHA256SUMS
-docs/                التوثيق + releases/
-```
+## البناء
+- `.github/workflows/build.yml` — bootstrap → launcher icons → analyze → test → توقيع (أسرار) → APK متعدد ABI → Release.
+- التوقيع من أسرار GitHub (keystore خارج المستودع). `docs/releases/vX.Y.Z.md` ملاحظات الإصدار.
 
-## ملاحظات
-- لا توجد ملفات كود بعد؛ أول كود يأتي بعد اختيار اتجاه الواجهة (مرحلة 1).
+## التوثيق
+- `docs/analysis/` تحليل الـAPK الأصلي + المنافسين + آلية الآيفون + المواصفة. `DESIGN.md` هوية الكرت.
+
+## Solved bugs
+- تجاوز التخطيط عند الخط 1.6× (شريحة الحالة/الأزرار) — حُلّ بـFlexible/ellipsis.
+- مؤقّتات StaggeredEntrance في الاختبارات — pumpAndSettle.
