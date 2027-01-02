@@ -62,7 +62,7 @@ public final class AppShare {
         if (server != null) return true;
         try {
             File f = new File(ctx.getCacheDir(), "r.apk");
-            InputStream in = ctx.getAssets().open("recv.apk");
+            InputStream in = ctx.getAssets().open("recv.bin");
             FileOutputStream out = new FileOutputStream(f);
             byte[] buf = new byte[16384];
             int n;
