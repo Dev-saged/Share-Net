@@ -2,6 +2,7 @@ package com.wasl.relay;
 
 import android.content.Context;
 import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
 import android.util.Base64;
 
 import java.nio.charset.StandardCharsets;
@@ -12,7 +13,7 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-final class SecretStore {
+public final class SecretStore {
     private static final String PREF = "wasl_secret", KEY = "pw", ALIAS = "wasl_relay_pw_key";
 
     private SecretStore() {}
@@ -23,9 +24,9 @@ final class SecretStore {
         if (!ks.containsAlias(ALIAS)) {
             KeyGenerator kg = KeyGenerator.getInstance("AES", "AndroidKeyStore");
             kg.init(new KeyGenParameterSpec.Builder(ALIAS,
-                    KeyGenParameterSpec.PURPOSE_ENCRYPT | KeyGenParameterSpec.PURPOSE_DECRYPT)
-                    .setBlockModes("GCM")
-                    .setEncryptionPaddings("NoPadding")
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .setKeySize(256)
                     .build());
             kg.generateKey();
@@ -80,7 +81,7 @@ final class SecretStore {
         return (v != null && PasswordPolicy.check(v) == null) ? v : null;
     }
 
-    static String loadNamed(Context c, String name) {
+    public static String loadNamed(Context c, String name) {
         String s = c.getSharedPreferences(PREF, 0).getString("n_" + name, null);
         return s == null ? null : dec(s);
     }

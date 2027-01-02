@@ -3,7 +3,7 @@ package com.wasl.relay;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-final class Settings {
+public final class Settings {
     static final int BAND_AUTO = 0, BAND_2G = 1, BAND_5G = 2;
     static final String SENDER = "sender", RECEIVER = "receiver";
 
@@ -39,7 +39,7 @@ final class Settings {
         p(c).edit().putString("name", n).commit();
     }
 
-    static String recvIp(Context c) {
+    public static String recvIp(Context c) {
         return p(c).getString("recv_ip", "");
     }
 
